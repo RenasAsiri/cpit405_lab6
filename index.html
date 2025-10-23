@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Lab 6 - Like or Dislike</title>
+<style>
+  body { font-family: Arial, sans-serif; text-align:center; margin:30px; }
+  h1 { font-size:32px; margin-bottom:0; }
+  h2 { font-size:22px; margin-top:5px; }
+  .vote-btn {
+    font-size:28px; padding:15px 30px; margin:10px;
+    border:1px solid #ccc; border-radius:12px;
+    background:#f2f2f2; cursor:pointer; transition: 
+    transform 0.15s ease, background 0.15s;
+  }
+  .vote-btn:hover { 
+    background:#e8e8e8; 
+    transform: scale(1.05); }
+  .vote-btn[disabled]{ 
+    opacity:.6; 
+    cursor:not-allowed; 
+    transform:none; }
+  #counts span { 
+    margin:0 15px; 
+    font-weight:bold; 
+    font-size:22px; }
+  textarea {
+    width:80%; height:100px; margin-top:10px;
+    border:1px solid #ccc; border-radius:8px; padding:8px; font-size:16px;
+  }
+  button.small {
+    font-size:16px; padding:8px 18px; margin:8px;
+    border:none; border-radius:8px; 
+    background:#444; color:white; cursor:pointer;
+  }
+  button.small:hover { background:#666; }
+  #comments { max-width:600px; margin:20px auto; text-align:left; }
+  #comments p {
+    background:#fafafa; border:1px solid #ddd; padding:10px; border-radius:8px;
+  }
+  @media (max-width:600px){
+    textarea { width:95%; }
+    .vote-btn { font-size:24px; padding:12px 20px; }
+  }
+</style>
+</head>
+<body>
+  <h1>Lab 6</h1>
+  <h2>Like or dislike</h2>
+
+  <div id="counts">
+    <button id="likeBtn" class="vote-btn">👍</button><span id="likeCount">0</span>
+    <button id="dislikeBtn" class="vote-btn">👎</button><span id="dislikeCount">0</span>
+  </div>
+
+  <h3>Comments</h3>
+  <textarea id="commentInput" placeholder="Write a comment..."></textarea><br>
+  <button id="submitBtn" class="small">Submit</button>
+  <button id="resetBtn" class="small">Clear</button>
+
+  <div id="comments"></div>
+
+  <script>
+
+    function setCookie(n,v,d)
+      {var t=new Date();t.setTime(t.getTime()+d*864e5);
+      document.cookie=n+"="+v+";expires="+t.toUTCString()+";path=/";}
+
+    function getCookie(n){
+      var c=n+"=",a=document.cookie.split(";");for(var i=0;i<a.length;i++)
+      {var x=a[i].trim();if(x.indexOf(c)==0)return x.substring(c.length);}return"";}
+    function delCookie(n){document.cookie=n+"=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/";}
+
+    var likeBtn=document.getElementById("likeBtn");
+    var dislikeBtn=document.getElementById("dislikeBtn");
+    var likeCount=document.getElementById("likeCount");
+    var dislikeCount=document.getElementById("dislikeCount");
+    var commentInput=document.getElementById("commentInput");
+    var submitBtn=document.getElementById("submitBtn");
+    var resetBtn=document.getElementById("resetBtn");
+    var commentsDiv=document.getElementById("comments");
+
+    var likes=0,dislikes=0,comments=[];
+
+    if(getCookie("vote")=="like"||getCookie("vote")=="dislike")
+     {likeBtn.disabled=true;dislikeBtn.disabled=true;}
+    if(getCookie("comment"))
+     { comments.push(getCookie("comment"));showComments();
+       commentInput.disabled=true;
+       submitBtn.disabled=true;}
+
+    likeBtn.addEventListener("click",function(){
+      if(getCookie("vote"))return;
+      likes++;likeCount.textContent=likes;
+      setCookie("vote","like",7);
+      likeBtn.style.background="#d4edda";
+      disableVote();
+    });
+    dislikeBtn.addEventListener("click",function(){
+      if(getCookie("vote"))return;
+      dislikes++;dislikeCount.textContent=dislikes;
+      setCookie("vote","dislike",7);
+      dislikeBtn.style.background="#f8d7da";
+      disableVote();
+    });
+    submitBtn.addEventListener("click",function(){
+      var text=commentInput.value.trim();
+      if(text==""||getCookie("comment"))return;
+      comments.push(text);showComments();
+      setCookie("comment",text,7);
+      commentInput.value="";commentInput.disabled=true;submitBtn.disabled=true;
+      alert("Rating submitted successfully!");
+    });
+    resetBtn.addEventListener("click",function(){
+      if(confirm("Are you sure you want to reset your vote and comment?")){
+        delCookie("vote");delCookie("comment");
+        likes=0;dislikes=0;comments=[];
+        likeCount.textContent="0";dislikeCount.textContent="0";
+        commentsDiv.innerHTML="";
+        likeBtn.disabled=false;dislikeBtn.disabled=false;
+        commentInput.disabled=false;submitBtn.disabled=false;
+        likeBtn.style.background="";dislikeBtn.style.background="";
+        alert("Reset complete. You can vote and comment again.");
+      }
+    });
+    function disableVote()
+    {likeBtn.disabled=true;dislikeBtn.disabled=true;}
+    function showComments(){
+      commentsDiv.innerHTML="";
+      for(var i=0;i<comments.length;i++){
+        var p=document.createElement("p");
+        p.textContent=comments[i];
+        commentsDiv.appendChild(p);
+      }
+    }
+  </script>
+</body>
+</html>
+
+
+
+
+
